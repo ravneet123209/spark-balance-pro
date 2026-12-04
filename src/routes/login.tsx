@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Wallet, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { ThemeToggle } from "@/components/header";
+import { ForgotPasswordDialog } from "@/components/forgot-password-dialog";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -30,6 +31,7 @@ function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -85,6 +87,15 @@ function LoginPage() {
                 <form onSubmit={handleSignIn} className="space-y-4 pt-4">
                   <Field label="Email" type="email" value={email} onChange={setEmail} />
                   <Field label="Password" type="password" value={password} onChange={setPassword} />
+                  <div className="-mt-2 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => setForgotPasswordOpen(true)}
+                      className="rounded-sm text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                    >
+                      Forgot Password?
+                    </button>
+                  </div>
                   <Button type="submit" disabled={loading} className="w-full">
                     {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     Sign in
@@ -104,6 +115,11 @@ function LoginPage() {
             </Tabs>
           </CardContent>
         </Card>
+        <ForgotPasswordDialog
+          open={forgotPasswordOpen}
+          onOpenChange={setForgotPasswordOpen}
+          initialEmail={email}
+        />
       </div>
     </div>
   );

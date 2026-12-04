@@ -7,6 +7,7 @@ A polished full-stack personal-finance dashboard built as a university final pro
 ## Features
 
 - **Authentication** — email/password sign up & sign in (Lovable Cloud / Supabase Auth)
+- **Password recovery** — request a reset email and choose a new password through a secure recovery page
 - **Full CRUD** for transactions (create, read, update, delete) with confirmation dialogs and toast feedback
 - **Description, category dropdown, type, date, amount** on every transaction
 - **Search, filters & sorting** — search by description/category, filter by type & category, sort by date or amount
@@ -38,6 +39,7 @@ src/
 │   ├── stat-card.tsx         # KPI card
 │   ├── transaction-dialog.tsx# Add/Edit modal
 │   ├── confirm-dialog.tsx    # Delete confirmation
+│   ├── forgot-password-dialog.tsx # Reset email request
 │   └── ui/                   # shadcn primitives
 ├── hooks/
 │   ├── use-auth.ts           # Supabase session hook
@@ -50,7 +52,8 @@ src/
 ├── routes/
 │   ├── __root.tsx             # Root layout (QueryClient, Toaster)
 │   ├── index.tsx              # Redirects to /dashboard or /login
-│   ├── login.tsx              # Sign in / sign up
+│   ├── login.tsx              # Sign in / sign up / forgot password
+│   ├── reset-password.tsx     # Secure new-password recovery page
 │   ├── _app.tsx               # Auth-guarded layout (sidebar)
 │   └── _app/
 │       ├── dashboard.tsx      # Analytics + charts
