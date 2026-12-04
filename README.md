@@ -1,6 +1,6 @@
-# Expense Tracker
+# FinTrack Pro
 
-A polished full-stack personal-finance dashboard built as a university final project. Track income and expenses, visualize spending with charts, and stay in control of your money.
+A polished full-stack personal-finance dashboard built as a university final project. Track income and expenses, set a separate budget for each month, visualize spending with charts, and stay in control of your money.
 
 ![Tech](https://img.shields.io/badge/React-19-61dafb) ![Tech](https://img.shields.io/badge/TanStack_Start-1.x-fff) ![Tech](https://img.shields.io/badge/Tailwind-4-38bdf8) ![Tech](https://img.shields.io/badge/Supabase-DB%20%2B%20Auth-3ecf8e)
 
@@ -11,9 +11,13 @@ A polished full-stack personal-finance dashboard built as a university final pro
 - **Description, category dropdown, type, date, amount** on every transaction
 - **Search, filters & sorting** — search by description/category, filter by type & category, sort by date or amount
 - **Dashboard analytics** — total income, total expenses, remaining balance, savings rate, transaction count
+- **Monthly budgets** — set a different budget per month and track spending, remaining balance, and progress
+- **Dark/light mode** — persistent theme switch on the sign-in screen and in the app header
+- **Reusable components** — Header, ExpenseCard, BudgetProgress, StatCard, and dialog components
+- **Typed Expense object** — shared `id`, `title`, `amount`, `category`, `date`, and `type` fields
 - **Charts** — pie chart of expenses by category, bar chart of monthly income vs expenses (Recharts, fully responsive)
 - **Modern fintech UI** — collapsible sidebar, icons throughout, smooth hover transitions, polished cards
-- **Responsive** for mobile, tablet, and desktop
+- **Responsive** for mobile, tablet, and desktop, with dedicated expense cards on small screens
 - **Empty & loading states** with friendly messages and spinners
 - **Row-Level Security** — every query is scoped to the authenticated user
 
@@ -28,13 +32,18 @@ A polished full-stack personal-finance dashboard built as a university final pro
 ```
 src/
 ├── components/
-│   ├── stat-card.tsx          # KPI card
-│   ├── transaction-dialog.tsx # Add/Edit modal
-│   ├── confirm-dialog.tsx     # Delete confirmation
-│   └── ui/                    # shadcn primitives
+│   ├── header.tsx            # App name, navigation, and theme switch
+│   ├── expense-card.tsx      # Mobile income/expense card
+│   ├── budget-progress.tsx   # Monthly budget editor and progress
+│   ├── stat-card.tsx         # KPI card
+│   ├── transaction-dialog.tsx# Add/Edit modal
+│   ├── confirm-dialog.tsx    # Delete confirmation
+│   └── ui/                   # shadcn primitives
 ├── hooks/
-│   ├── use-auth.ts            # Supabase session hook
-│   └── use-transactions.ts    # TanStack Query hooks for CRUD
+│   ├── use-auth.ts           # Supabase session hook
+│   ├── use-theme.ts          # Persistent light/dark theme
+│   ├── use-monthly-budget.ts # Monthly budget queries and saving
+│   └── use-transactions.ts   # TanStack Query hooks for CRUD
 ├── integrations/supabase/     # Auto-generated client + types
 ├── lib/
 │   └── categories.ts          # Category list, colors, currency formatter
@@ -64,7 +73,18 @@ src/
 | `date`        | date         | transaction date                     |
 | `created_at`  | timestamptz  | default `now()`                      |
 
-RLS policies allow each authenticated user to `select / insert / update / delete` only rows where `auth.uid() = user_id`.
+`public.monthly_budgets`
+
+| column       | type          | notes                                      |
+| ------------ | ------------- | ------------------------------------------ |
+| `id`         | uuid (PK)     | default `gen_random_uuid()`                |
+| `user_id`    | uuid          | scoped via RLS                             |
+| `month`      | date          | first day of the selected month            |
+| `amount`     | numeric(12,2) | `>= 0`                                     |
+| `created_at` | timestamptz   | default `now()`                            |
+| `updated_at` | timestamptz   | updated when the budget is saved           |
+
+A unique `(user_id, month)` constraint ensures one budget per user per month. RLS policies on both tables allow each authenticated user to `select / insert / update / delete` only rows where `auth.uid() = user_id`.
 
 ## Local Development
 

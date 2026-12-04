@@ -1,16 +1,35 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
 import { useTransactions } from "@/hooks/use-transactions";
+import { useMonthlyBudget, useSaveMonthlyBudget } from "@/hooks/use-monthly-budget";
+import { getCurrentMonth } from "@/lib/budget";
+import { BudgetProgress } from "@/components/budget-progress";
 import { StatCard } from "@/components/stat-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowDownRight, ArrowUpRight, Wallet, TrendingUp, Loader2, Receipt } from "lucide-react";
 import { formatCurrency, CATEGORY_COLORS } from "@/lib/categories";
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-export const Route = createFileRoute("/_app/dashboard")({ component: DashboardPage });
+export const Route = createFileRoute("/_app/dashboard")({
+  head: () => ({
+    meta: [
+      { title: "Dashboard | FinTrack Pro" },
+      { name: "description", content: "View balances, spending analytics, and your monthly budget in FinTrack Pro." },
+      { property: "og:title", content: "Dashboard | FinTrack Pro" },
+      { property: "og:description", content: "View balances, spending analytics, and your monthly budget in FinTrack Pro." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: DashboardPage,
+});
 
 function DashboardPage() {
   const { data: tx, isLoading } = useTransactions();
+  const [selectedMonth, setSelectedMonth] = useState(getCurrentMonth);
+  const { data: monthlyBudget, isLoading: budgetLoading } = useMonthlyBudget(selectedMonth);
+  const saveBudget = useSaveMonthlyBudget(selectedMonth);
 
   const stats = useMemo(() => {
     const list = tx ?? [];
@@ -20,6 +39,22 @@ function DashboardPage() {
     const savings = income > 0 ? Math.round((balance / income) * 100) : 0;
     return { income, expense, balance, savings, count: list.length };
   }, [tx]);
+
+  const monthSpending = useMemo(
+    () => (tx ?? [])
+      .filter((transaction) => transaction.type === "expense" && transaction.date.startsWith(selectedMonth))
+      .reduce((total, transaction) => total + Number(transaction.amount), 0),
+    [tx, selectedMonth],
+  );
+
+  const handleSaveBudget = async (amount: number) => {
+    try {
+      await saveBudget.mutateAsync(amount);
+      toast.success("Monthly budget saved");
+    } catch (error) {
+      toast.error((error as Error).message);
+    }
+  };
 
   const byCategory = useMemo(() => {
     const map = new Map<string, number>();
@@ -62,6 +97,16 @@ function DashboardPage() {
         <StatCard label="Total Expenses" value={formatCurrency(stats.expense)} icon={ArrowDownRight} tone="destructive" />
         <StatCard label="Transactions" value={String(stats.count)} icon={Receipt} />
       </div>
+
+      <BudgetProgress
+        month={selectedMonth}
+        onMonthChange={setSelectedMonth}
+        budget={Number(monthlyBudget?.amount ?? 0)}
+        spent={monthSpending}
+        onSave={handleSaveBudget}
+        isLoading={budgetLoading}
+        isSaving={saveBudget.isPending}
+      />
 
       <div className="grid gap-4 lg:grid-cols-5">
         <Card className="lg:col-span-2 shadow-[var(--shadow-card)]">

@@ -10,9 +10,23 @@ import { Pencil, Plus, Search, Trash2, Loader2, Inbox, ArrowDownRight, ArrowUpRi
 import { CATEGORIES, formatCurrency } from "@/lib/categories";
 import { TransactionDialog } from "@/components/transaction-dialog";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { ExpenseCard } from "@/components/expense-card";
+import { transactionToExpense } from "@/types/expense";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/_app/transactions")({ component: TransactionsPage });
+export const Route = createFileRoute("/_app/transactions")({
+  head: () => ({
+    meta: [
+      { title: "Transactions | FinTrack Pro" },
+      { name: "description", content: "Search, filter, and manage your FinTrack Pro income and expenses." },
+      { property: "og:title", content: "Transactions | FinTrack Pro" },
+      { property: "og:description", content: "Search, filter, and manage your FinTrack Pro income and expenses." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: TransactionsPage,
+});
 
 type SortKey = "date_desc" | "date_asc" | "amount_desc" | "amount_asc";
 
@@ -132,7 +146,18 @@ function TransactionsPage() {
               )}
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+              <div className="space-y-3 p-3 md:hidden">
+                {filtered.map((transaction) => (
+                  <ExpenseCard
+                    key={transaction.id}
+                    expense={transactionToExpense(transaction)}
+                    onEdit={() => handleEdit(transaction)}
+                    onDelete={() => setToDelete(transaction)}
+                  />
+                ))}
+              </div>
+              <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b bg-muted/40 text-left text-xs uppercase tracking-wide text-muted-foreground">
@@ -180,7 +205,8 @@ function TransactionsPage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+              </div>
+            </>
           )}
         </CardContent>
       </Card>

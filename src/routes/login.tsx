@@ -8,8 +8,21 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Wallet, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { ThemeToggle } from "@/components/header";
 
-export const Route = createFileRoute("/login")({ component: LoginPage });
+export const Route = createFileRoute("/login")({
+  head: () => ({
+    meta: [
+      { title: "Sign in | FinTrack Pro" },
+      { name: "description", content: "Sign in to FinTrack Pro to manage expenses, income, and monthly budgets." },
+      { property: "og:title", content: "Sign in | FinTrack Pro" },
+      { property: "og:description", content: "Sign in to FinTrack Pro to manage expenses, income, and monthly budgets." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: LoginPage,
+});
 
 function LoginPage() {
   const navigate = useNavigate();
@@ -46,13 +59,16 @@ function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-background to-accent/40 px-4">
+    <div className="relative flex min-h-screen items-center justify-center bg-gradient-to-br from-background to-accent/40 px-4">
+      <div className="absolute right-4 top-4">
+        <ThemeToggle />
+      </div>
       <div className="w-full max-w-md">
         <Link to="/" className="mb-6 flex items-center justify-center gap-2">
           <div className="grid h-10 w-10 place-items-center rounded-xl bg-[image:var(--gradient-brand)] text-primary-foreground shadow-lg">
             <Wallet className="h-5 w-5" />
           </div>
-          <span className="text-xl font-semibold tracking-tight">Expense Tracker</span>
+          <span className="text-xl font-semibold tracking-tight">FinTrack Pro</span>
         </Link>
         <Card className="shadow-xl">
           <CardHeader>
