@@ -10,7 +10,7 @@
 
 # Password recovery
 
-- [ ] Add a Forgot Password link and reset-email dialog to the existing login page.
-- [ ] Add a public recovery page that validates the link and updates the password securely.
-- [ ] Verify validation, mobile layouts, and existing authentication flows.
-- [ ] Document the password recovery flow.
+- [x] Add a Forgot Password link and reset-email dialog to the existing login page.
+- [x] Add a public recovery page that validates the link and updates the password securely.
+- [x] Verify validation, mobile layouts, and existing authentication flows.
+- [x] Document the password recovery flow.
